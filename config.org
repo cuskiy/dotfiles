@@ -1,0 +1,201 @@
+#+TITLE: Cuskiy Guix Configuration
+#+PROPERTY: header-args :noweb-prefix no
+
+* System
+#+begin_src scheme :tangle config.scm :noweb yes
+(use-modules <<modules>>)
+(use-service-modules desktop guix linux networking ssh)
+(use-package-modules certs compression curl emacs emacs-xyz fonts
+                     freedesktop gnome gnupg linux ncurses
+                     package-management polkit qt ssh suckless
+                     terminals fcitx5 version-control vim wm xdisorg
+                     web-browsers image gl librewolf gnome-xyz)
+
+<<user>>
+<<guix-home>>
+<<channels>>
+<<packages>>
+<<services>>
+
+(operating-system
+ (inherit asahi-base-os)
+ (host-name "asahi-guix")
+ (timezone "Asia/Shanghai")
+ (locale "en_US.utf8")
+ (users (cons* %my-user %base-user-accounts))
+ (packages %my-packages)
+ (services %my-services)
+ (kernel-arguments
+  (append '("appledrm.show_notch=1")
+	  %default-kernel-arguments))
+ (file-systems
+  (cons* (file-system
+          (device (uuid "B9D5-1E03" 'fat32))
+          (mount-point "/boot/efi")
+          (needed-for-boot? #t)
+          (type "vfat"))
+         (file-system
+          (device (uuid "fe2d0cdc-72a4-4884-aa90-4cd593f9ab89"))
+          (mount-point "/")
+          (needed-for-boot? #t)
+          (type "btrfs"))
+         %base-file-systems)))
+#+end_src
+
+* Modules
+#+begin_src scheme :noweb-ref modules
+(asahi guix systems base)
+(asahi guix systems desktop)
+(asahi guix packages linux)
+(asahi guix packages pulseaudio)
+(asahi guix transformations)
+(asahi guix config)
+(gnu)
+(gnu home)
+(gnu home services desktop)
+(gnu home services)
+(guix gexp)
+(guix channels)
+(guix packages)
+(srfi srfi-1)
+#+end_src
+
+* User
+#+begin_src scheme :noweb-ref user
+(define %my-user
+  (user-account
+   (name "alice")
+   (comment "Alice")
+   (group "users")
+   (supplementary-groups '("audio" "netdev" "video" "wheel"))
+   (password "$6$R8Fkb7/CSdVyEyEk$yjx0/A44wckdGWf7ycf2pN8ZDoSxCEPZxpt1bC1nqEIWDCm.LbWuhWyfPCnG5G4tlrgSTgeF.lpDjWW9iKiw9/")))
+#+end_src
+
+* Guix Home
+#+begin_src scheme :noweb-ref guix-home
+(define %my-home
+  (home-environment
+   (services
+    (append
+     %asahi-desktop-home-services
+     (list
+      (simple-service
+       'my-dotfiles
+       home-xdg-configuration-files-service-type
+       `(("sway/config"     ,(local-file "files/sway-config"))
+         ("i3blocks/config" ,(local-file "files/i3blocks-config"))
+;;         ("foot/foot.ini"   ,(local-file "files/foot.ini"))
+         ("git/config"      ,(local-file "files/gitconfig"))
+	 ("git/ignore"      ,(local-file "files/git-ignore"))
+         ("emacs/init.el"   ,(local-file "files/emacs-init.el"))))
+      (simple-service
+       'my-env-vars
+       home-environment-variables-service-type
+       '(("GTK_IM_MODULE"   . "fcitx")
+         ("QT_IM_MODULE"    . "fcitx")
+         ("XMODIFIERS"      . "@im=fcitx")
+         ("QT_QPA_PLATFORM" . "wayland")
+         ("EDITOR"          . "emacsclient")
+         ("VISUAL"          . "emacsclient"))))))))
+#+end_src
+
+* Channels
+#+begin_src scheme :noweb-ref channels
+(define %my-channels
+  (list (channel
+         (name 'asahi)
+         (url "https://codeberg.org/asahi-guix/channel")
+         (branch "main")
+         (introduction
+          (make-channel-introduction
+           "3eeb493b037bea44f225c4314c5556aa25aff36c"
+           (openpgp-fingerprint
+            "D226 A339 D8DF 4481 5DDE  0CA0 3DDA 5252 7D2A C199"))))
+        (channel
+         (name 'nonguix)
+         (url "https://gitlab.com/nonguix/nonguix")
+         (introduction
+          (make-channel-introduction
+           "897c1a470da759236cc11798f4e0a5f7d4d59fbc"
+           (openpgp-fingerprint
+            "2A39 3FFF 68F4 EF7A 3D29  12AF 6F51 20A0 22FB B2D5"))))
+        (channel
+         (name 'guix)
+         (url "https://codeberg.org/guix/guix")
+         (branch "master")
+         (introduction
+          (make-channel-introduction
+           "9edb3f66fd807b096b48283debdcddccfea34bad"
+           (openpgp-fingerprint
+            "BBB0 2DDF 2CEA F6A8 0D1D  E643 A2A0 6DF2 A33A 54FA"))))))
+
+(define %nonguix-key
+  (plain-file "nonguix.pub"
+    "(public-key (ecc (curve Ed25519) (q #C1FD53E5D4CE971933EC50C9F307AE2171A2D3B52C804642A7A35F84F3A4EA98#)))"))
+#+end_src
+
+* Packages
+#+begin_src scheme :noweb-ref packages
+(define %my-packages
+  (append
+   (map replace-asahi (list emacs-pgtk wmenu foot sway wofi dmenu librewolf))
+   (list
+    font-google-noto font-google-noto-sans-cjk font-google-noto-serif-cjk
+    font-wqy-zenhei font-wqy-microhei
+    qutebrowser qtwayland papirus-icon-theme
+    fcitx5 fcitx5-chinese-addons fcitx5-configtool fcitx5-gtk fcitx5-qt
+    brightnessctl grim slurp wl-clipboard xdg-utils i3blocks swaybg
+    curl git unzip vim openssh-sans-x ncurses gnupg pinentry
+    polkit-gnome
+    asahi-alsa-utils asahi-pulseaudio mesa-utils network-manager
+    ;; Emacs packages
+    emacs-vterm emacs-magit emacs-vertico emacs-orderless
+    emacs-marginalia emacs-which-key)
+   %base-packages))
+#+end_src
+
+* Services
+#+begin_src scheme :noweb-ref services
+(define %my-services
+  (cons*
+   (service guix-home-service-type
+            `(("alice" ,%my-home)))
+     (simple-service
+    'sway-autostart
+    etc-service-type
+    `(("profile.d/sway.sh"
+       ,(plain-file "sway.sh"
+         "[ \"$(tty)\" = \"/dev/tty1\" ] && [ \"$(whoami)\" = \"alice\" ] && exec sway\n"))))
+     (service greetd-service-type
+            (greetd-configuration
+             (greeter-supplementary-groups '("video" "input"))
+             (terminals
+              (list
+               (greetd-terminal-configuration
+                (terminal-vt "1")
+                (terminal-switch #t)
+                (default-session-command
+                  (greetd-agreety-session)))
+               (greetd-terminal-configuration
+                (terminal-vt "2")
+                (terminal-switch #f)
+                (default-session-command
+                  (greetd-agreety-session)))))))
+   ;; Desktop services: remove mingetty + console-font (greetd replaces them)
+   (modify-services %asahi-desktop-services
+     (delete mingetty-service-type)
+     (delete console-font-service-type)
+     (guix-service-type
+      config =>
+      (guix-configuration
+       (inherit config)
+       (channels %my-channels)
+       (authorized-keys
+        (append (list %nonguix-key)
+                %asahi-substitute-keys
+                (guix-configuration-authorized-keys config)))
+       (substitute-urls
+        (append '("https://substitutes.nonguix.org")
+                %asahi-substitute-urls
+                (guix-configuration-substitute-urls config))))))))
+#+end_src

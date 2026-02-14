@@ -1,0 +1,21 @@
+[volume]
+command=pactl get-sink-volume @DEFAULT_SINK@ | grep -oP '\d+%' | head -1 | sed 's/^/VOL /'
+interval=once
+signal=10
+
+[brightness]
+command=printf "BRI %d%%\n" "$(brightnessctl -m | cut -d, -f4 | tr -d '%')"
+interval=once
+signal=11
+
+[battery]
+command=cat /sys/class/power_supply/macsmc-battery/capacity 2>/dev/null | sed 's/^/BAT /' | sed 's/$/%/'
+interval=30
+
+[wifi]
+command=nmcli -t -f active,ssid dev wifi | grep '^yes' | cut -d: -f2 | sed 's/^/W /'
+interval=10
+
+[date]
+command=date +'%Y-%m-%d %a %H:%M'
+interval=30

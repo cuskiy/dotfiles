@@ -1,0 +1,25 @@
+[user]
+	name = cuskiy
+	email = kwz@tuta.io
+	signingkey = F020F0A40040D63B
+
+[init]
+	defaultBranch = main
+
+[core]
+	editor = emacsclient -c
+
+[pull]
+	rebase = true
+
+[merge]
+	conflictstyle = diff3
+
+[diff]
+	colorMoved = default
+
+[commit]
+ 	gpgsign = true
+
+[tag]
+ 	gpgsign = true

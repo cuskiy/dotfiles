@@ -1,0 +1,143 @@
+set $mod Mod4
+set $left h
+set $down j
+set $up k
+set $right l
+set $term emacsclient -c -e '(vterm)'
+set $editor emacsclient -c -a emacs
+set $menu wmenu-run
+
+font pango:Noto Sans CJK SC 11
+
+default_border pixel 2
+default_floating_border pixel 2
+smart_borders on
+smart_gaps on
+
+client.focused   #4c7899 #285577 #ffffff #2e9ef4 #285577
+client.unfocused #333333 #222222 #888888 #292d2e #222222
+
+output * scale 2
+
+input type:touchpad {
+    events disabled
+}
+
+input type:keyboard {
+    xkb_options caps:ctrl_modifier
+    repeat_delay 300
+    repeat_rate 30
+}
+
+exec dbus-update-activation-environment --systemd \
+    DISPLAY WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP=sway
+exec fcitx5 -d
+exec emacs --daemon
+exec /run/current-system/profile/libexec/polkit-gnome-authentication-agent-1
+
+bindsym $mod+Return exec $term
+bindsym $mod+Shift+Return exec $editor
+bindsym $mod+Shift+q kill
+bindsym $mod+d exec $menu
+floating_modifier $mod normal
+bindsym $mod+Shift+c reload
+bindsym $mod+Shift+e exec swaynag -t warning \
+    -m 'Exit sway?' -B 'Yes' 'swaymsg exit'
+
+bindsym $mod+$left focus left
+bindsym $mod+$down focus down
+bindsym $mod+$up focus up
+bindsym $mod+$right focus right
+bindsym $mod+Shift+$left move left
+bindsym $mod+Shift+$down move down
+bindsym $mod+Shift+$up move up
+bindsym $mod+Shift+$right move right
+
+bindsym $mod+1 workspace number 1
+bindsym $mod+2 workspace number 2
+bindsym $mod+3 workspace number 3
+bindsym $mod+4 workspace number 4
+bindsym $mod+5 workspace number 5
+bindsym $mod+6 workspace number 6
+bindsym $mod+7 workspace number 7
+bindsym $mod+8 workspace number 8
+bindsym $mod+9 workspace number 9
+bindsym $mod+0 workspace number 10
+bindsym $mod+Shift+1 move container to workspace number 1
+bindsym $mod+Shift+2 move container to workspace number 2
+bindsym $mod+Shift+3 move container to workspace number 3
+bindsym $mod+Shift+4 move container to workspace number 4
+bindsym $mod+Shift+5 move container to workspace number 5
+bindsym $mod+Shift+6 move container to workspace number 6
+bindsym $mod+Shift+7 move container to workspace number 7
+bindsym $mod+Shift+8 move container to workspace number 8
+bindsym $mod+Shift+9 move container to workspace number 9
+bindsym $mod+Shift+0 move container to workspace number 10
+bindsym $mod+Tab workspace back_and_forth
+
+bindsym $mod+b splith
+bindsym $mod+v splitv
+bindsym $mod+s layout stacking
+bindsym $mod+w layout tabbed
+bindsym $mod+e layout toggle split
+bindsym $mod+f fullscreen
+bindsym $mod+Shift+space floating toggle
+bindsym $mod+space focus mode_toggle
+bindsym $mod+a focus parent
+
+bindsym $mod+Shift+minus move scratchpad
+bindsym $mod+minus scratchpad show
+
+mode "resize" {
+    bindsym $left  resize shrink width  10px
+    bindsym $down  resize grow   height 10px
+    bindsym $up    resize shrink height 10px
+    bindsym $right resize grow   width  10px
+    bindsym Return mode "default"
+    bindsym Escape mode "default"
+}
+bindsym $mod+r mode "resize"
+
+mode "mouse" {
+    bindsym h seat * cursor move -20 0
+    bindsym l seat * cursor move 20 0
+    bindsym k seat * cursor move 0 -20
+    bindsym j seat * cursor move 0 20
+    bindsym Shift+h seat * cursor move -5 0
+    bindsym Shift+l seat * cursor move 5 0
+    bindsym Shift+k seat * cursor move 0 -5
+    bindsym Shift+j seat * cursor move 0 5
+    bindsym Return seat * cursor press BTN_LEFT, seat * cursor release BTN_LEFT
+    bindsym d seat * cursor press BTN_RIGHT, seat * cursor release BTN_RIGHT
+    bindsym Escape mode "default"
+}
+bindsym $mod+m mode "mouse"
+
+bindsym $mod+Shift+t input type:touchpad events toggle enabled disabled
+
+bindsym --locked XF86AudioMute exec pactl set-sink-mute @DEFAULT_SINK@ toggle
+bindsym --locked XF86AudioLowerVolume exec pactl set-sink-volume @DEFAULT_SINK@ -5%
+bindsym --locked XF86AudioRaiseVolume exec pactl set-sink-volume @DEFAULT_SINK@ +5%
+bindsym --locked XF86AudioMicMute exec pactl set-source-mute @DEFAULT_SOURCE@ toggle
+bindsym --locked XF86MonBrightnessDown exec brightnessctl set 5%-
+bindsym --locked XF86MonBrightnessUp exec brightnessctl set 5%+
+bindsym XF86KbdBrightnessDown exec brightnessctl --device=kbd_backlight set 10%-
+bindsym XF86KbdBrightnessUp exec brightnessctl --device=kbd_backlight set 10%+
+
+bindsym Print exec grim ~/screenshot-$(date +%s).png
+bindsym $mod+Shift+s exec grim -g "$(slurp)" - | wl-copy
+
+bar {
+    colors {
+    statusline #e0e0e0
+    background #1b1b1b
+    focused_workspace  #2b2b2b #2b2b2b #e0e0e0
+    inactive_workspace #1b1b1b #1b1b1b #666666
+    }
+    position top
+    font pango:Noto Sans CJK SC 10
+    status_command i3blocks
+}
+
+for_window [window_role="pop-up"] floating enable
+for_window [window_role="dialog"] floating enable
