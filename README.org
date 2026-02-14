@@ -1,0 +1,9 @@
+# SPDX-License-Identifer: CC0-1.0
+# Copyright @ 2026 Cuskiy <kwz@tuta.io>
+#+TITLE: Cuskiy's dotfiles
+
+This is my personal dotfiles for Guix System with Asahi-guix on Macbook.
+
+#+begin_src bash
+guile maak.scm reconfigure
+#+end_src
