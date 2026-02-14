@@ -48,7 +48,9 @@
 
 ;; Terminal
 (when (require 'vterm nil t)
-  (global-set-key (kbd "C-c t") 'vterm))
+  (global-set-key (kbd "C-c t") (lambda ()
+				  (interactive)
+				  (vterm t))))
 
 ;; Git
 (when (require 'magit nil t)

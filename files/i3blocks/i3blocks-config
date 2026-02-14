@@ -1,0 +1,30 @@
+separator=false
+separator_block_width=0
+markup=pango
+
+[wifi]
+command=printf "[ W: %s ]" "$(nmcli -t -f active,ssid dev wifi 2>/dev/null | grep '^yes' | cut -d: -f2 || echo 'N/A')"
+interval=10
+color=#82aaff
+
+[vol]
+command=VOL=$(pactl get-sink-volume @DEFAULT_SINK@ 2>/dev/null | grep -oP '\d+%' | head -1); MUTE=$(pactl get-sink-mute @DEFAULT_SINK@ 2>/dev/null | grep -o 'yes'); [ "$MUTE" = "yes" ] && printf "[ VOL: MUTE ]" || printf "[ VOL: %s ]" "$VOL"
+interval=once
+signal=10
+color=#c3e88d
+
+[bri]
+command=printf "[ BRI: %d%% ]" "$(brightnessctl -m 2>/dev/null | cut -d, -f4 | tr -d '%')"
+interval=once
+signal=11
+color=#ffcb6b
+
+[bat]
+command=CAP=$(cat /sys/class/power_supply/macsmc-battery/capacity 2>/dev/null); STAT=$(cat /sys/class/power_supply/macsmc-battery/status 2>/dev/null); [ "$STAT" = "Charging" ] && printf "[ BAT: %s%% + ]" "$CAP" || printf "[ BAT: %s%% ]" "$CAP"
+interval=30
+color=#c792ea
+
+[time]
+command=printf "[ %s ]" "$(date +'%m-%d %a %H:%M')"
+interval=30
+color=#e0e0e0

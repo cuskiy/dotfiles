@@ -5,7 +5,7 @@
 #+begin_src scheme :tangle config.scm :noweb yes
 (use-modules <<modules>>)
 (use-service-modules desktop guix linux networking ssh)
-(use-package-modules certs compression curl emacs emacs-xyz fonts
+(use-package-modules certs compression curl emacs emacs-xyz fonts web
                      freedesktop gnome gnupg linux ncurses
                      package-management polkit qt ssh suckless
                      terminals fcitx5 version-control vim wm xdisorg
@@ -144,8 +144,8 @@
     font-wqy-zenhei font-wqy-microhei
     qutebrowser qtwayland papirus-icon-theme
     fcitx5 fcitx5-chinese-addons fcitx5-configtool fcitx5-gtk fcitx5-qt
-    brightnessctl grim slurp wl-clipboard xdg-utils i3blocks swaybg
-    curl git unzip vim openssh-sans-x ncurses gnupg pinentry
+    brightnessctl grim slurp wl-clipboard xdg-utils i3blocks swaybg libnotify mako cliphist
+    curl git unzip vim openssh-sans-x ncurses gnupg pinentry zip jq
     polkit-gnome
     asahi-alsa-utils asahi-pulseaudio mesa-utils network-manager
     ;; Emacs packages
