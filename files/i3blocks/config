@@ -1,0 +1,29 @@
+separator=false
+separator_block_width=5
+
+[wifi]
+command=SSID=$(nmcli -t -f active,ssid dev wifi 2>/dev/null | grep '^yes' | cut -d: -f2); echo "[ W: ${SSID:-N/A} ]"
+interval=10
+color=#e0e0e0
+
+[vol]
+command=MUTE=$(pactl get-sink-mute @DEFAULT_SINK@ 2>/dev/null | grep -c yes); if [ "$MUTE" = "1" ]; then echo "[ VOL: MUTE ]"; else VOL=$(pactl get-sink-volume @DEFAULT_SINK@ 2>/dev/null | head -1 | sed 's/.* \([0-9]*\)%.*/\1/'); echo "[ VOL: ${VOL}% ]"; fi
+interval=10
+signal=10
+color=#e0e0e0
+
+[bri]
+command=BRI=$(brightnessctl -m 2>/dev/null | cut -d, -f4 | tr -d '%'); echo "[ BRI: ${BRI}% ]"
+interval=10
+signal=11
+color=#e0e0e0
+
+[bat]
+command=CAP=$(cat /sys/class/power_supply/macsmc-battery/capacity 2>/dev/null); STAT=$(cat /sys/class/power_supply/macsmc-battery/status 2>/dev/null); if [ "$STAT" = "Charging" ]; then echo "[ BAT: ${CAP}%+ ]"; else echo "[ BAT: ${CAP}% ]"; fi
+interval=30
+color=#e0e0e0
+
+[time]
+command=date +'[ %m-%d %a %H:%M ]'
+interval=30
+color=#e0e0e0

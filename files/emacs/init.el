@@ -26,6 +26,12 @@
 ;; vterm same background
 (add-hook 'vterm-mode-hook
   (lambda () (face-remap-add-relative 'default :background "#1b1b1b")))
+(setq vterm-kill-buffer-on-exit t)
+(defun my/vterm-exit-hook ()
+  (when (= 1 (length (window-list)))
+    (delete-frame)))
+(add-hook ''vterm-exit-functions
+	  (lambda (&rest _) (run-at-time 0.1 nil #'/my/vterm-exit-hook)))
 
 ;; Minimal mode-line
 (setq-default mode-line-format

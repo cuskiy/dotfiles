@@ -11,9 +11,6 @@ smart_gaps on
 client.focused   #4c7899 #285577 #ffffff #2e9ef4 #285577
 client.unfocused #333333 #1b1b1b #888888 #292d2e #1b1b1b
 
-# Display
-output * scale 2
-
 # Input
 input type:touchpad {
     events disabled
@@ -40,7 +37,7 @@ bindsym $mod+d exec $menu
 bindsym $mod+Shift+q kill
 bindsym $mod+Shift+c reload
 bindsym $mod+Shift+e exec swaynag -t warning -m 'Exit sway?' -B 'Yes' 'swaymsg exit'
-bindsym $mod+Shift+v exec cliphist list | dmenu | cliphist decode | wl-copy
+bindsym $mod+Shift+v exec cliphist list | wmenu | cliphist decode | wl-copy
 floating_modifier $mod normal
 
 # Focus
